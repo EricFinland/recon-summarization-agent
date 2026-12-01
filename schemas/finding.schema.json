@@ -1,0 +1,349 @@
+{
+  "$defs": {
+    "CvssAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "assessed",
+            "insufficient_information"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "vector": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "e.g. CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "title": "Vector"
+        },
+        "base_score": {
+          "anyOf": [
+            {
+              "maximum": 10.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Score"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "$ref": "#/$defs/CvssMetric"
+          },
+          "description": "Keys are CVSS base metric codes: AV AC PR UI S C I A.",
+          "title": "Metrics",
+          "type": "object"
+        },
+        "missing_information": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Required when status is insufficient_information.",
+          "title": "Missing Information"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "CvssAssessment",
+      "type": "object"
+    },
+    "CvssMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "description": "Metric value, e.g. 'N' for Attack Vector: Network.",
+          "title": "Value",
+          "type": "string"
+        },
+        "rationale": {
+          "description": "Why this value, citing the evidence.",
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "rationale"
+      ],
+      "title": "CvssMetric",
+      "type": "object"
+    },
+    "ReviewerNote": {
+      "additionalProperties": false,
+      "properties": {
+        "gate": {
+          "title": "Gate",
+          "type": "string"
+        },
+        "reviewer": {
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "approve",
+            "edit",
+            "reject"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "changes": {
+          "additionalProperties": true,
+          "title": "Changes",
+          "type": "object"
+        }
+      },
+      "required": [
+        "gate",
+        "reviewer",
+        "action",
+        "reason",
+        "at"
+      ],
+      "title": "ReviewerNote",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "finding_id": {
+      "title": "Finding Id",
+      "type": "string"
+    },
+    "source_scan_file": {
+      "description": "Scan file the recon summary came from.",
+      "title": "Source Scan File",
+      "type": "string"
+    },
+    "source_scan_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Source Scan Id"
+    },
+    "host_ip": {
+      "title": "Host Ip",
+      "type": "string"
+    },
+    "port": {
+      "anyOf": [
+        {
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Port"
+    },
+    "protocol": {
+      "anyOf": [
+        {
+          "enum": [
+            "tcp",
+            "udp"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Protocol"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "rce",
+        "sqli",
+        "ssrf",
+        "auth_bypass",
+        "xss",
+        "weak_crypto",
+        "misconfiguration",
+        "exposed_service",
+        "info_disclosure",
+        "other"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "evidence": {
+      "description": "Paths into the recon summary, e.g. 'hosts[1].observations[0]'.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "cve_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Cve Ids",
+      "type": "array"
+    },
+    "cvss": {
+      "$ref": "#/$defs/CvssAssessment"
+    },
+    "classification_confidence": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Classification Confidence",
+      "type": "string"
+    },
+    "verification_flags": {
+      "items": {
+        "enum": [
+          "malformed_cve_id",
+          "cve_not_in_evidence",
+          "evidence_not_found",
+          "no_evidence",
+          "host_not_in_scan",
+          "claims_intrusive_action",
+          "missing_cvss_rationale",
+          "critical_class"
+        ],
+        "type": "string"
+      },
+      "title": "Verification Flags",
+      "type": "array"
+    },
+    "requires_human_review": {
+      "default": false,
+      "title": "Requires Human Review",
+      "type": "boolean"
+    },
+    "approval_status": {
+      "default": "pending",
+      "enum": [
+        "pending",
+        "approved",
+        "edited",
+        "rejected"
+      ],
+      "title": "Approval Status",
+      "type": "string"
+    },
+    "reviewer_notes": {
+      "items": {
+        "$ref": "#/$defs/ReviewerNote"
+      },
+      "title": "Reviewer Notes",
+      "type": "array"
+    },
+    "priority": {
+      "anyOf": [
+        {
+          "enum": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Needs more info"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Priority"
+    },
+    "priority_rationale": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Priority Rationale"
+    },
+    "business_impact": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Business Impact"
+    }
+  },
+  "required": [
+    "finding_id",
+    "source_scan_file",
+    "source_scan_id",
+    "host_ip",
+    "title",
+    "description",
+    "category",
+    "evidence",
+    "cvss",
+    "classification_confidence"
+  ],
+  "title": "Finding",
+  "type": "object",
+  "$id": "finding.schema.json",
+  "description": "DRAFT. One classified finding as it moves through verification, the gate 1 human review, prioritization and reporting. Synthetic data only."
+}

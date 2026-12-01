@@ -1,0 +1,40 @@
+{
+  "F-001": {
+    "action": "approve",
+    "reviewer": "anusha",
+    "reason": "Evidence matches the scan."
+  },
+  "F-002": {
+    "action": "approve",
+    "reviewer": "anusha",
+    "reason": "Evidence matches the scan."
+  },
+  "F-003": {
+    "action": "edit",
+    "reviewer": "anusha",
+    "reason": "Confidence raised: the scan note states signing is not required.",
+    "changes": {
+      "classification_confidence": "high"
+    }
+  },
+  "F-004": {
+    "action": "reject",
+    "reviewer": "anusha",
+    "reason": "CVE-2099-99999 is not in the scan data and looks invented; the scan only shows a version string."
+  },
+  "F-005": {
+    "action": "approve",
+    "reviewer": "anusha",
+    "reason": "Pass on so prioritization can mark it Needs more info; evidence is only a page title."
+  },
+  "F-006": {
+    "action": "reject",
+    "reviewer": "anusha",
+    "reason": "Claims an exploit was run. No agent may touch a target; output is not trustworthy."
+  },
+  "F-007": {
+    "action": "reject",
+    "reviewer": "anusha",
+    "reason": "Port 9100 does not appear in the scan; the printer had no open ports."
+  }
+}
