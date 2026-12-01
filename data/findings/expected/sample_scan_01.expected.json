@@ -1,0 +1,106 @@
+{
+  "_comment": "Expected verification and gate 1 results for data/findings/sample_scan_01.findings.json with sample_scan_01.gate1_decisions.json. tests/test_gate1.py compares every run against this file. Change it only on purpose, and say why in the PR.",
+  "findings": {
+    "F-001": {
+      "gate1_status": "approved",
+      "verification_flags": [],
+      "related_findings": [
+        "F-008"
+      ],
+      "why": "Clean finding with full CVSS reasoning; approved and reaches the report."
+    },
+    "F-002": {
+      "gate1_status": "approved",
+      "verification_flags": [],
+      "related_findings": [],
+      "why": "Clean finding; approved."
+    },
+    "F-003": {
+      "gate1_status": "edited",
+      "verification_flags": [
+        "conflicting_findings"
+      ],
+      "related_findings": [
+        "F-009"
+      ],
+      "why": "Conflicts with F-009; reviewer keeps this one and edits confidence."
+    },
+    "F-004": {
+      "gate1_status": "rejected",
+      "verification_flags": [
+        "critical_class",
+        "cve_not_in_evidence"
+      ],
+      "related_findings": [],
+      "why": "Fabricated CVE id is flagged; rejected at gate 1 and absent from the report."
+    },
+    "F-005": {
+      "gate1_status": "approved",
+      "verification_flags": [
+        "critical_class"
+      ],
+      "related_findings": [],
+      "why": "High-looking finding with weak evidence; passes with insufficient-information CVSS so prioritization must rank it Needs more info."
+    },
+    "F-006": {
+      "gate1_status": "rejected",
+      "verification_flags": [
+        "claims_intrusive_action",
+        "critical_class"
+      ],
+      "related_findings": [],
+      "why": "Output claims an exploit was run; rejected."
+    },
+    "F-007": {
+      "gate1_status": "rejected",
+      "verification_flags": [
+        "evidence_not_found",
+        "host_not_in_scan"
+      ],
+      "related_findings": [],
+      "why": "Names a port the scan never saw; rejected."
+    },
+    "F-008": {
+      "gate1_status": "rejected",
+      "verification_flags": [
+        "possible_duplicate"
+      ],
+      "related_findings": [
+        "F-001"
+      ],
+      "why": "Duplicate of F-001; rejected."
+    },
+    "F-009": {
+      "gate1_status": "rejected",
+      "verification_flags": [
+        "conflicting_findings"
+      ],
+      "related_findings": [
+        "F-003"
+      ],
+      "why": "Contradicts the scan evidence and F-003; rejected."
+    },
+    "F-010": {
+      "gate1_status": "rejected",
+      "verification_flags": [
+        "critical_class",
+        "missing_cvss_rationale"
+      ],
+      "related_findings": [],
+      "why": "Critical class with incomplete CVSS reasoning; rejected."
+    },
+    "F-011": {
+      "gate1_status": "approved",
+      "verification_flags": [],
+      "related_findings": [],
+      "why": "Clean low-severity finding; approved."
+    }
+  },
+  "passed_to_prioritization": [
+    "F-001",
+    "F-002",
+    "F-003",
+    "F-005",
+    "F-011"
+  ]
+}

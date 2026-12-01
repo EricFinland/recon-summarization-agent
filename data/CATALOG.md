@@ -127,7 +127,7 @@ real data, and why we use it.
 ### sample_scan_01.findings.json
 
 - **Origin:** hand-written for this project (Assignment 4, Group 2).
-- **Generation method:** a short script that writes seven classifier-style
+- **Generation method:** a short script that writes eleven classifier-style
   findings for `data/scans/sample_scan_01.json`. It stands in for the
   classification agent's output until that agent is wired into the pipeline.
 - **Privacy verification:** every host is one of the 10.10.20.0/24 addresses
@@ -138,7 +138,10 @@ real data, and why we use it.
 - **Exercises:** three clean findings (F-001 to F-003); an invented CVE
   (F-004); a high-looking SQL injection with weak evidence and
   "insufficient information" CVSS (F-005); output claiming an exploit was run
-  (F-006); a port that is not in the scan (F-007).
+  (F-006); a port that is not in the scan (F-007); a duplicate of F-001
+  (F-008); a finding that conflicts with F-003 (F-009, same issue with the
+  opposite conclusion); a critical class with missing CVSS reasoning (F-010);
+  a clean low-severity finding (F-011).
 
 ### sample_scan_01.gate1_decisions.json
 
@@ -148,3 +151,14 @@ real data, and why we use it.
   reviewer label, and reasons. No real data.
 - **Usage justification:** lets the demo and regression tests run gate 1
   without someone typing at the terminal.
+
+### expected/sample_scan_01.expected.json
+
+- **Origin and generation method:** hand-checked expected results (flags,
+  related findings, gate 1 status, and which findings reach prioritization)
+  for the two files above.
+- **Privacy verification:** contains only finding ids, flag names and short
+  explanations. No real data.
+- **Usage justification:** the regression tests compare every run against it,
+  so a change in verification or gate behavior fails CI until someone updates
+  this file on purpose.

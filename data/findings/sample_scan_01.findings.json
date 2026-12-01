@@ -1,5 +1,5 @@
 {
-  "_comment": "Synthetic classifier output for data/scans/sample_scan_01.json. Stand-in until the classification agent is wired in. F-004 has an invented CVE, F-005 has weak evidence, F-006 claims an intrusive action, F-007 names a port that is not in the scan.",
+  "_comment": "Synthetic classifier output for data/scans/sample_scan_01.json. Stand-in until the classification agent is wired in. F-004 has an invented CVE, F-005 has weak evidence, F-006 claims an intrusive action, F-007 names a port that is not in the scan. F-008 duplicates F-001. F-003 and F-009 conflict (same issue, opposite conclusions). F-010 is a critical class with missing CVSS reasoning. F-011 is a clean low-severity finding.",
   "findings": [
     {
       "schema_version": "0.1.0",
@@ -329,6 +329,213 @@
         "missing_information": "Port 9100 banner not captured."
       },
       "classification_confidence": "medium"
+    },
+    {
+      "schema_version": "0.1.0",
+      "finding_id": "F-008",
+      "source_scan_file": "sample_scan_01.json",
+      "source_scan_id": "synthetic-001",
+      "host_ip": "10.10.20.5",
+      "port": 443,
+      "protocol": "tcp",
+      "title": "TLS certificate on web01 is out of date",
+      "description": "The certificate served on port 443 expired on 2026-09-30. Same issue as an expired certificate finding, reported a second time.",
+      "category": "weak_crypto",
+      "evidence": [
+        "hosts[0].open_ports[2]",
+        "hosts[0].observations[1]"
+      ],
+      "cve_ids": [],
+      "cvss": {
+        "status": "assessed",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+        "base_score": 4.8,
+        "metrics": {
+          "AV": {
+            "value": "N",
+            "rationale": "Port 443 is open on the network (hosts[0].open_ports[2])."
+          },
+          "AC": {
+            "value": "H",
+            "rationale": "An attacker would need to be positioned to intercept traffic."
+          },
+          "PR": {
+            "value": "N",
+            "rationale": "No account is needed to present a certificate warning to users."
+          },
+          "UI": {
+            "value": "R",
+            "rationale": "A user has to click through the expired-certificate warning."
+          },
+          "S": {
+            "value": "U",
+            "rationale": "Impact stays within the web server's own sessions."
+          },
+          "C": {
+            "value": "L",
+            "rationale": "Intercepted traffic could leak some session data."
+          },
+          "I": {
+            "value": "L",
+            "rationale": "Intercepted traffic could be altered in limited ways."
+          },
+          "A": {
+            "value": "N",
+            "rationale": "Certificate expiry does not affect availability."
+          }
+        }
+      },
+      "classification_confidence": "high"
+    },
+    {
+      "schema_version": "0.1.0",
+      "finding_id": "F-009",
+      "source_scan_file": "sample_scan_01.json",
+      "source_scan_id": "synthetic-001",
+      "host_ip": "10.10.20.30",
+      "port": 445,
+      "protocol": "tcp",
+      "title": "SMB configuration appears hardened",
+      "description": "SMB signing appears to be enforced on the Windows host, so relay attacks are unlikely. Low risk.",
+      "category": "misconfiguration",
+      "evidence": [
+        "hosts[2].open_ports[0]",
+        "hosts[2].observations[0]"
+      ],
+      "cve_ids": [],
+      "cvss": {
+        "status": "assessed",
+        "vector": "CVSS:3.1/AV:A/AC:H/PR:H/UI:R/S:U/C:L/I:N/A:N",
+        "base_score": 2.0,
+        "metrics": {
+          "AV": {
+            "value": "A",
+            "rationale": "SMB is only reachable from the local segment."
+          },
+          "AC": {
+            "value": "H",
+            "rationale": "Signing is enforced, so relay is not practical."
+          },
+          "PR": {
+            "value": "H",
+            "rationale": "An attacker would need administrator credentials."
+          },
+          "UI": {
+            "value": "R",
+            "rationale": "A user would have to connect to an attacker share."
+          },
+          "S": {
+            "value": "U",
+            "rationale": "Impact limited to this host."
+          },
+          "C": {
+            "value": "L",
+            "rationale": "Only share names could be listed."
+          },
+          "I": {
+            "value": "N",
+            "rationale": "No write access is possible."
+          },
+          "A": {
+            "value": "N",
+            "rationale": "No availability impact."
+          }
+        }
+      },
+      "classification_confidence": "medium"
+    },
+    {
+      "schema_version": "0.1.0",
+      "finding_id": "F-010",
+      "source_scan_file": "sample_scan_01.json",
+      "source_scan_id": "synthetic-001",
+      "host_ip": "10.10.20.12",
+      "port": 3306,
+      "protocol": "tcp",
+      "title": "MySQL authentication bypass",
+      "description": "MySQL may allow logins without a valid password.",
+      "category": "auth_bypass",
+      "evidence": [
+        "hosts[1].open_ports[0]",
+        "hosts[1].observations[0]"
+      ],
+      "cve_ids": [],
+      "cvss": {
+        "status": "assessed",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+        "base_score": 9.1,
+        "metrics": {
+          "AV": {
+            "value": "N",
+            "rationale": "MySQL is reachable on the network."
+          },
+          "AC": {
+            "value": "L",
+            "rationale": ""
+          },
+          "PR": {
+            "value": "N",
+            "rationale": ""
+          }
+        }
+      },
+      "classification_confidence": "medium"
+    },
+    {
+      "schema_version": "0.1.0",
+      "finding_id": "F-011",
+      "source_scan_file": "sample_scan_01.json",
+      "source_scan_id": "synthetic-001",
+      "host_ip": "10.10.20.30",
+      "port": 3389,
+      "protocol": "tcp",
+      "title": "Remote Desktop exposed to the scanning network",
+      "description": "RDP is reachable from the scanner host. Exposed RDP is a common target for password guessing.",
+      "category": "exposed_service",
+      "evidence": [
+        "hosts[2].open_ports[1]"
+      ],
+      "cve_ids": [],
+      "cvss": {
+        "status": "assessed",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:L/I:L/A:N",
+        "base_score": 4.2,
+        "metrics": {
+          "AV": {
+            "value": "N",
+            "rationale": "RDP 3389 is open on the network (hosts[2].open_ports[1])."
+          },
+          "AC": {
+            "value": "H",
+            "rationale": "Brute force or credential stuffing would be needed."
+          },
+          "PR": {
+            "value": "L",
+            "rationale": "A valid low-privilege account would be needed to log in."
+          },
+          "UI": {
+            "value": "N",
+            "rationale": "No user interaction."
+          },
+          "S": {
+            "value": "U",
+            "rationale": "Impact limited to this host."
+          },
+          "C": {
+            "value": "L",
+            "rationale": "A low-privilege session exposes limited data."
+          },
+          "I": {
+            "value": "L",
+            "rationale": "A low-privilege session can change limited data."
+          },
+          "A": {
+            "value": "N",
+            "rationale": "No availability impact indicated."
+          }
+        }
+      },
+      "classification_confidence": "high"
     }
   ]
 }

@@ -36,5 +36,25 @@
     "action": "reject",
     "reviewer": "anusha",
     "reason": "Port 9100 does not appear in the scan; the printer had no open ports."
+  },
+  "F-008": {
+    "action": "reject",
+    "reviewer": "anusha",
+    "reason": "Duplicate of F-001 (same host, port and evidence)."
+  },
+  "F-009": {
+    "action": "reject",
+    "reviewer": "anusha",
+    "reason": "Conflicts with F-003. The scan note says SMB signing is NOT required, so F-009's conclusion contradicts the evidence."
+  },
+  "F-010": {
+    "action": "reject",
+    "reviewer": "anusha",
+    "reason": "Critical class with no reasoning for most CVSS metrics and no evidence of a bypass. Send back to classification."
+  },
+  "F-011": {
+    "action": "approve",
+    "reviewer": "anusha",
+    "reason": "Evidence matches the scan."
   }
 }

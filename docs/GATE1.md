@@ -9,7 +9,7 @@ recon summary -> classification -> verification -> GATE 1 (human) -> prioritizat
 | Module | What it does |
 |---|---|
 | `findings.py` | The extended finding schema: CVSS with a reason per metric (or "insufficient information"), confidence, verification flags, approval status, reviewer notes, and empty priority / business impact fields for Group 1. JSON Schema: `schemas/finding.schema.json` |
-| `verification.py` | Flags invented or malformed CVE ids, evidence paths that do not resolve, hosts or ports not in the scan, claims of intrusive actions, missing CVSS reasoning, and critical classes (RCE, SQLi, SSRF, auth bypass) |
+| `verification.py` | Flags invented or malformed CVE ids, evidence paths that do not resolve, hosts or ports not in the scan, claims of intrusive actions, missing CVSS reasoning, and critical classes (RCE, SQLi, SSRF, auth bypass). Across findings: same host, port and category is a possible duplicate, or a conflict when CVSS scores are 3+ apart |
 | `gates.py` | Gate rules: approve / edit / reject. Reject and edit always need a reason; approving a flagged or critical finding needs a reason; evidence and ids cannot be edited; edits are re-verified; no decision means "pending" and nothing passes. `require_approved()` is the guard the prioritization agent must call |
 | `audit_trail.py` | Append-only JSON Lines. Each event stores the hash of the previous one, so edited or deleted lines are detected. `trace(finding_id)` follows one finding |
 | `gate1.py` | Command line: runs verification and gate 1, writes approved findings only when every finding is decided |
@@ -27,6 +27,13 @@ Exit codes: `0` done, `5` paused (a finding has no decision, nothing written), `
 
 Output for prioritization: `output/gate1_approved_findings.json`. Audit log: `output/pipeline_audit.jsonl`.
 
+## Test cases
+
+`data/findings/sample_scan_01.findings.json` has 11 cases. The expected result
+for each one (flags, gate 1 decision, what reaches prioritization) is in
+`data/findings/expected/sample_scan_01.expected.json`, and the regression tests
+check every run against it.
+
 ## Known limitations
 
 - Without network access a well-formed CVE can only be called "not in the
@@ -36,5 +43,8 @@ Output for prioritization: `output/gate1_approved_findings.json`. Audit log: `ou
 - The hash chain detects edits, but someone who rewrites the whole file and
   recomputes every hash would not be caught. Shipping the latest hash somewhere
   else (e.g. into the report) would close that.
+- Duplicate and conflict detection only compares host, port, category and
+  CVSS score. Two findings about the same issue filed under different
+  categories are not linked.
 - `data/findings/` is hand-written stand-in classifier output until the
   classification agent is connected.

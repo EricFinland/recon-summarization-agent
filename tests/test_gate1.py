@@ -23,6 +23,11 @@ ROOT = Path(__file__).resolve().parent.parent
 SUMMARY = ROOT / "schemas" / "examples" / "sample_scan_01.summary.json"
 FINDINGS = ROOT / "data" / "findings" / "sample_scan_01.findings.json"
 DECISIONS = ROOT / "data" / "findings" / "sample_scan_01.gate1_decisions.json"
+EXPECTED = json.loads(
+    (ROOT / "data" / "findings" / "expected" / "sample_scan_01.expected.json").read_text(
+        encoding="utf-8"
+    )
+)
 
 
 @pytest.fixture
@@ -62,20 +67,53 @@ def test_committed_schema_matches_model():
 # -- verification --------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    ("finding_id", "expected"),
-    [
-        ("F-001", []),
-        ("F-002", []),
-        ("F-003", []),
-        ("F-004", ["critical_class", "cve_not_in_evidence"]),
-        ("F-005", ["critical_class"]),
-        ("F-006", ["claims_intrusive_action", "critical_class"]),
-        ("F-007", ["evidence_not_found", "host_not_in_scan"]),
-    ],
-)
-def test_expected_flags_for_every_sample_finding(findings, summary, finding_id, expected):
-    assert check_finding(findings[finding_id], summary) == expected
+def test_dataset_has_at_least_ten_cases(findings):
+    assert len(findings) >= 10
+    assert set(findings) == set(EXPECTED["findings"])
+
+
+@pytest.mark.parametrize("finding_id", sorted(EXPECTED["findings"]))
+def test_regression_verification_matches_expected(findings, summary, audit, finding_id):
+    expected = EXPECTED["findings"][finding_id]
+    checked = {f.finding_id: f for f in verify_findings(list(findings.values()), summary, audit)}
+    assert checked[finding_id].verification_flags == expected["verification_flags"]
+    assert checked[finding_id].related_findings == expected["related_findings"]
+
+
+def test_regression_gate1_outcome_matches_expected(tmp_path):
+    code, out, audit = _run_cli(tmp_path, "--decisions", str(DECISIONS))
+    assert code == 0
+    passed = [f["finding_id"] for f in json.loads(out.read_text())["findings"]]
+    assert passed == EXPECTED["passed_to_prioritization"]
+    statuses = {}
+    for event in audit.events():
+        if event["event_type"] == "gate_decision":
+            statuses[event["finding_id"]] = event["data"]["status"]
+    assert statuses == {k: v["gate1_status"] for k, v in EXPECTED["findings"].items()}
+
+
+def test_duplicate_is_flagged_only_on_the_later_finding(findings, summary, audit):
+    checked = {f.finding_id: f for f in verify_findings(list(findings.values()), summary, audit)}
+    assert "possible_duplicate" in checked["F-008"].verification_flags
+    assert "possible_duplicate" not in checked["F-001"].verification_flags
+    assert checked["F-001"].related_findings == ["F-008"]
+
+
+def test_conflict_is_flagged_on_both_sides(findings, summary, audit):
+    checked = {f.finding_id: f for f in verify_findings(list(findings.values()), summary, audit)}
+    for fid, other in (("F-003", "F-009"), ("F-009", "F-003")):
+        assert "conflicting_findings" in checked[fid].verification_flags
+        assert checked[fid].related_findings == [other]
+
+
+def test_edit_keeps_conflict_flag(findings, summary, audit):
+    checked = {f.finding_id: f for f in verify_findings(list(findings.values()), summary, audit)}
+    edited = apply_decision(
+        checked["F-003"],
+        Decision("edit", "anusha", "raise confidence", {"classification_confidence": "high"}),
+        summary,
+    )
+    assert "conflicting_findings" in edited.verification_flags
 
 
 def test_cve_present_in_scan_data_is_not_flagged(findings, summary):
@@ -112,12 +150,8 @@ def test_verify_findings_logs_every_finding(findings, summary, audit):
     checked = verify_findings(list(findings.values()), summary, audit)
     logged = [e["finding_id"] for e in audit.events() if e["event_type"] == "verification"]
     assert logged == list(findings)
-    assert {f.finding_id for f in checked if f.requires_human_review} == {
-        "F-004",
-        "F-005",
-        "F-006",
-        "F-007",
-    }
+    flagged = {k for k, v in EXPECTED["findings"].items() if v["verification_flags"]}
+    assert {f.finding_id for f in checked if f.requires_human_review} == flagged
 
 
 # -- gate rules ----------------------------------------------------------------
@@ -196,7 +230,7 @@ def test_demo_rejected_finding_is_absent_and_reason_logged(tmp_path):
     code, out, audit = _run_cli(tmp_path, "--decisions", str(DECISIONS))
     assert code == 0
     passed = {f["finding_id"] for f in json.loads(out.read_text())["findings"]}
-    assert passed == {"F-001", "F-002", "F-003", "F-005"}
+    assert passed == set(EXPECTED["passed_to_prioritization"])
     decision = [e for e in audit.trace("F-004") if e["event_type"] == "gate_decision"][0]
     assert decision["data"]["action"] == "reject" and "CVE-2099-99999" in decision["data"]["reason"]
 

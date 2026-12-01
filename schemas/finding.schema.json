@@ -256,11 +256,21 @@
           "host_not_in_scan",
           "claims_intrusive_action",
           "missing_cvss_rationale",
-          "critical_class"
+          "critical_class",
+          "possible_duplicate",
+          "conflicting_findings"
         ],
         "type": "string"
       },
       "title": "Verification Flags",
+      "type": "array"
+    },
+    "related_findings": {
+      "description": "Ids of findings this one duplicates or conflicts with.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Related Findings",
       "type": "array"
     },
     "requires_human_review": {
