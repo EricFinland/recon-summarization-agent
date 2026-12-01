@@ -27,7 +27,7 @@ python -m pentest_pipeline.gate1 --decisions data/findings/sample_scan_01.gate1_
 python -m pentest_pipeline.gate1 --trace F-001          # audit trail back to the scan entry
 ```
 
-Exit codes: `0` done, `5` paused (a finding has no decision, nothing written), `6` audit log was modified.
+Exit codes: `0` done, `5` paused (a finding has no decision; nothing is written and any approved-findings file from an earlier run is removed), `6` audit log was modified.
 
 Output for prioritization: `output/gate1_approved_findings.json`. Audit log: `output/pipeline_audit.jsonl`.
 
