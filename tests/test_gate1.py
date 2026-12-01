@@ -7,7 +7,13 @@ import pytest
 
 from pentest_pipeline.audit_trail import AuditTrail
 from pentest_pipeline.findings import Finding, finding_json_schema
-from pentest_pipeline.gate1 import EXIT_PENDING, EXIT_TAMPERED, explain_trace, main
+from pentest_pipeline.gate1 import (
+    EXIT_PENDING,
+    EXIT_TAMPERED,
+    explain_trace,
+    load_findings,
+    main,
+)
 from pentest_pipeline.gates import (
     Decision,
     GateError,
@@ -252,6 +258,53 @@ def test_demo_pipeline_pauses_when_a_decision_is_missing(tmp_path):
     assert code == EXIT_PENDING
     assert not out.exists()  # nothing reaches prioritization
     assert audit.trace("F-002")[-1]["event_type"] == "gate_pending"
+
+
+def test_paused_run_removes_approved_findings_from_an_earlier_run(tmp_path):
+    code, out, _ = _run_cli(tmp_path, "--decisions", str(DECISIONS))
+    assert code == 0 and out.exists()
+    partial = tmp_path / "partial.json"
+    decisions = json.loads(DECISIONS.read_text())
+    del decisions["F-002"]
+    partial.write_text(json.dumps(decisions))
+    code, out, audit = _run_cli(tmp_path, "--decisions", str(partial))
+    assert code == EXIT_PENDING
+    assert not out.exists()  # the stale file must not reach prioritization
+    assert any(e["event_type"] == "gate_output_removed" for e in audit.events())
+    assert audit.verify_chain() == []
+
+
+def test_malformed_decision_entry_is_refused_not_a_crash(tmp_path):
+    bad = tmp_path / "bad.json"
+    decisions = json.loads(DECISIONS.read_text())
+    decisions["F-001"] = {"action": "approve", "reviewer": None, "reason": 7}
+    decisions["F-002"] = "approve"
+    bad.write_text(json.dumps(decisions))
+    code, _, audit = _run_cli(tmp_path, "--decisions", str(bad))
+    assert code == EXIT_PENDING
+    for fid in ("F-001", "F-002"):
+        assert audit.trace(fid)[-1]["event_type"] == "gate_decision_refused"
+
+
+def test_input_findings_cannot_arrive_pre_approved(tmp_path):
+    raw = json.loads(FINDINGS.read_text(encoding="utf-8"))
+    for item in raw["findings"]:
+        item["approval_status"] = "approved"
+        item["reviewer_notes"] = [
+            {
+                "gate": "g",
+                "reviewer": "x",
+                "action": "approve",
+                "reason": "",
+                "at": "2026-01-01T00:00:00Z",
+            }
+        ]
+    forged = tmp_path / "forged.json"
+    forged.write_text(json.dumps(raw))
+    loaded = load_findings(forged)
+    assert all(f.approval_status == "pending" and not f.reviewer_notes for f in loaded)
+    with pytest.raises(GateError):
+        require_approved(loaded)
 
 
 def test_demo_trace_reaches_the_scan_entry(tmp_path):
