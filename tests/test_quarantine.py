@@ -105,7 +105,8 @@ def test_cli_releases_then_summarizes_from_the_released_copy(tmp_path, monkeypat
     expected = json.loads((ROOT / "schemas/examples/sample_scan_01.summary.json").read_text())
     assert summary["hosts"] == expected["hosts"]
     events = AuditTrail(tmp_path / "audit.jsonl").events()
-    assert events[-1]["data"]["from_released_copy"].endswith("released/sample_scan_01.json")
+    released = Path(events[-1]["data"]["from_released_copy"])
+    assert released.parts[-2:] == ("released", "sample_scan_01.json")
 
 
 def test_cli_exit_codes(tmp_path, monkeypatch):
