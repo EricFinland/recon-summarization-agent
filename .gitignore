@@ -14,6 +14,9 @@ env/
 # Environment / secrets
 .env
 
+# Quarantined and released scan copies (generated)
+quarantine/
+
 # Agent output (generated)
 output/*
 !output/.gitkeep
